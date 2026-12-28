@@ -1,0 +1,12 @@
+node_modules
+.DS_Store
+.env
+tokens.json
+auto-state.json
+businesses.json
+campaign-sends.json
+.claude/
+
+# Playwright
+test-results/
+playwright-report/
