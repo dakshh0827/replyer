@@ -84,7 +84,7 @@ export function clearSessionCookie(res) {
 }
 
 /** Constant-time string compare. Hash both sides with sha256 so length isn't leaked. */
-function timingSafeEqualStr(a, b) {
+export function timingSafeEqualStr(a, b) {
   const ah = crypto.createHash("sha256").update(String(a ?? "")).digest();
   const bh = crypto.createHash("sha256").update(String(b ?? "")).digest();
   return crypto.timingSafeEqual(ah, bh);

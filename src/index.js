@@ -86,6 +86,8 @@ import { sendWelcomeEmail } from "./onboardingEmails.js";
 import { verticalPageHtml } from "./views/verticalPages.js";
 import { publicContactEmail, publicContactMailtoHref } from "./publicContact.js";
 import { registerReviewFeed } from "./reviewFeed.js";
+// TODO: Remove after Razorpay KYC approval
+import { registerRazorpayReview, redirectRazorpayReviewers } from "./razorpayReview.js";
 import { registerReviewRequests } from "./reviewRequests.js";
 import { registerReviewWidget, ensureWidgetToken } from "./reviewWidget.js";
 import { registerReviewCard } from "./reviewCard.js";
@@ -398,6 +400,8 @@ app.post("/webhooks/twilio/sms", express.urlencoded({ extended: true }), twilioS
 app.use(express.json());
 app.use(express.static("public"));
 registerReviewFeed(app);
+// TODO: Remove after Razorpay KYC approval
+registerRazorpayReview(app);
 registerReviewRequests(app);
 registerReviewWidget(app);
 registerReviewCard(app);
@@ -1108,11 +1112,12 @@ function signupPageHtml() {
   if (!tag) return html;
   return html.replace("</head>", `${tag}\n</head>`);
 }
-app.get("/", (req, res) => {
+// TODO: Remove after Razorpay KYC approval (middleware routes reviewers to /razorpay-review)
+app.get("/", redirectRazorpayReviewers, (req, res) => {
   res.set("Content-Type", "text/html; charset=utf-8");
   res.send(signupPageHtml());
 });
-app.get("/signup", (req, res) => {
+app.get("/signup", redirectRazorpayReviewers, (req, res) => {
   res.set("Content-Type", "text/html; charset=utf-8");
   res.send(signupPageHtml());
 });
@@ -1172,7 +1177,8 @@ app.get("/dev/login", async (req, res, next) => {
 });
 
 // Dashboard: re-run Google sign-in and land back on /connected
-app.get("/dashboard", authRouteLimiter, async (req, res, next) => {
+// TODO: Remove after Razorpay KYC approval (middleware routes reviewers to /razorpay-review)
+app.get("/dashboard", redirectRazorpayReviewers, authRouteLimiter, async (req, res, next) => {
   try {
     const returnToRaw = (req.query.return_to && String(req.query.return_to).trim()) || "";
     const returnTo = returnToRaw.startsWith("/") && !returnToRaw.startsWith("//") ? returnToRaw : null;

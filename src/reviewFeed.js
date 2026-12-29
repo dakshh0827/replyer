@@ -3,6 +3,8 @@ import { listReviews } from "./google.js";
 import { getBusiness } from "./businesses.js";
 import { canAccessAccount, readSessionAccountId } from "./sessionAuth.js";
 import { registerBrandOg } from "./brandOg.js";
+// TODO: Remove after Razorpay KYC approval
+import { isRazorpayReviewAccount } from "./razorpayReview.js";
 
 const STAR = { ONE: 1, TWO: 2, THREE: 3, FOUR: 4, FIVE: 5 };
 
@@ -21,6 +23,9 @@ export function registerReviewFeed(app) {
       const limit = Number.isNaN(parsedLimit) ? 5 : Math.max(1, Math.min(20, parsedLimit));
       const business = await getBusiness(accountId);
       if (!business?.locationId) return res.json({ reviews: [] });
+      // TODO: Remove after Razorpay KYC approval — reviewer account has no
+      // Google OAuth token; show an empty reviews list instead of a 500.
+      if (isRazorpayReviewAccount(accountId)) return res.json({ reviews: [] });
 
       const raw = await listReviews(accountId, business.locationId);
       const pendingByReview = {};
